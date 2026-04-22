@@ -4,33 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-light">
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card">
-                <div class="card-body p-4">
-                    <h3 class="mb-3">Admin Login</h3>
-                    @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
-                    @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-                    <form method="POST" action="{{ route('admin.login.submit') }}">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-control" name="email" required value="{{ old('email') }}">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Password</label>
-                            <input type="password" class="form-control" name="password" required>
-                        </div>
-                        <button class="btn btn-dark w-100">Login</button>
-                    </form>
-                    <small class="d-block mt-3 text-muted">Default: admin@landsite.com / admin12345</small>
-                </div>
+<body class="bg-slate-100">
+<div class="mx-auto flex min-h-screen max-w-md items-center px-4">
+    <div class="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Admin Login</h1>
+        <p class="mt-1 text-sm text-slate-500">Manage lands, settings, and inquiries.</p>
+
+        @if(session('error'))
+            <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ session('error') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('admin.login.submit') }}" class="mt-5 space-y-4">
+            @csrf
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">Email</label>
+                <input type="email" name="email" required value="{{ old('email') }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200">
             </div>
-        </div>
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">Password</label>
+                <input type="password" name="password" required class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200">
+            </div>
+            <button class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700">Login</button>
+        </form>
+        <p class="mt-4 text-xs text-slate-500">Default: admin@landsite.com / admin12345</p>
     </div>
 </div>
 </body>

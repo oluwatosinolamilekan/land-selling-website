@@ -27,6 +27,10 @@ class FrontendController extends Controller
     {
         $stateId = request('state_id');
         $districtId = request('district_id');
+        $status = request('status');
+        $location = request('location');
+        $minPrice = request('min_price');
+        $maxPrice = request('max_price');
 
         if ($districtId) {
             $districtIsValid = District::whereKey($districtId)
@@ -41,6 +45,15 @@ class FrontendController extends Controller
         $lands = Land::with(['state', 'district', 'images'])
             ->when($stateId, fn ($query) => $query->where('state_id', $stateId))
             ->when($districtId, fn ($query) => $query->where('district_id', $districtId))
+            ->when(in_array($status, ['available', 'sold'], true), fn ($query) => $query->where('status', $status))
+            ->when(is_numeric($minPrice), fn ($query) => $query->where('price_total', '>=', (float) $minPrice))
+            ->when(is_numeric($maxPrice), fn ($query) => $query->where('price_total', '<=', (float) $maxPrice))
+            ->when($location, function ($query) use ($location) {
+                $query->where(function ($subQuery) use ($location) {
+                    $subQuery->where('title', 'like', "%{$location}%")
+                        ->orWhere('area_address', 'like', "%{$location}%");
+                });
+            })
             ->latest()
             ->paginate(9)
             ->withQueryString();
