@@ -58,6 +58,11 @@ class FrontendController extends Controller
             ->paginate(9)
             ->withQueryString();
 
+        $absoluteMinPrice = (int) (Land::min('price_total') ?? 0);
+        $absoluteMaxPrice = (int) (Land::max('price_total') ?? 1000000);
+        $selectedMinPrice = is_numeric($minPrice) ? (int) $minPrice : $absoluteMinPrice;
+        $selectedMaxPrice = is_numeric($maxPrice) ? (int) $maxPrice : $absoluteMaxPrice;
+
         $states = State::orderBy('name')->get();
         $districts = District::when($stateId, fn ($query) => $query->where('state_id', $stateId))
             ->orderBy('name')

@@ -51,9 +51,33 @@
 
                 <div>
                     <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Price Range</label>
+                    <div class="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                        <div class="mb-2 flex items-center justify-between text-xs font-semibold text-slate-500">
+                            <span>Min: <span id="minPriceLabel">{{ number_format($selectedMinPrice) }}</span></span>
+                            <span>Max: <span id="maxPriceLabel">{{ number_format($selectedMaxPrice) }}</span></span>
+                        </div>
+                        <div class="space-y-2">
+                            <input
+                                id="minPriceSlider"
+                                type="range"
+                                min="{{ $absoluteMinPrice }}"
+                                max="{{ $absoluteMaxPrice }}"
+                                value="{{ $selectedMinPrice }}"
+                                class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-brand"
+                            >
+                            <input
+                                id="maxPriceSlider"
+                                type="range"
+                                min="{{ $absoluteMinPrice }}"
+                                max="{{ $absoluteMaxPrice }}"
+                                value="{{ $selectedMaxPrice }}"
+                                class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-brand"
+                            >
+                        </div>
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="number" name="min_price" value="{{ request('min_price') }}" min="0" placeholder="Min" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none ring-brand transition focus:ring-2">
-                        <input type="number" name="max_price" value="{{ request('max_price') }}" min="0" placeholder="Max" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none ring-brand transition focus:ring-2">
+                        <input id="minPriceInput" type="number" name="min_price" value="{{ $selectedMinPrice }}" min="{{ $absoluteMinPrice }}" max="{{ $absoluteMaxPrice }}" placeholder="Min" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none ring-brand transition focus:ring-2">
+                        <input id="maxPriceInput" type="number" name="max_price" value="{{ $selectedMaxPrice }}" min="{{ $absoluteMinPrice }}" max="{{ $absoluteMaxPrice }}" placeholder="Max" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none ring-brand transition focus:ring-2">
                     </div>
                 </div>
 
@@ -131,6 +155,44 @@
 <script>
     const stateSelect = document.getElementById('stateSelect');
     const districtSelect = document.getElementById('districtSelect');
+    const minPriceSlider = document.getElementById('minPriceSlider');
+    const maxPriceSlider = document.getElementById('maxPriceSlider');
+    const minPriceInput = document.getElementById('minPriceInput');
+    const maxPriceInput = document.getElementById('maxPriceInput');
+    const minPriceLabel = document.getElementById('minPriceLabel');
+    const maxPriceLabel = document.getElementById('maxPriceLabel');
+
+    const formatNumber = (value) => Number(value || 0).toLocaleString();
+    const syncPriceUi = () => {
+        let minValue = Number(minPriceSlider.value);
+        let maxValue = Number(maxPriceSlider.value);
+
+        if (minValue > maxValue) {
+            [minValue, maxValue] = [maxValue, minValue];
+        }
+
+        minPriceSlider.value = minValue;
+        maxPriceSlider.value = maxValue;
+        minPriceInput.value = minValue;
+        maxPriceInput.value = maxValue;
+        minPriceLabel.textContent = formatNumber(minValue);
+        maxPriceLabel.textContent = formatNumber(maxValue);
+    };
+
+    minPriceSlider?.addEventListener('input', syncPriceUi);
+    maxPriceSlider?.addEventListener('input', syncPriceUi);
+
+    minPriceInput?.addEventListener('input', function () {
+        minPriceSlider.value = this.value || minPriceSlider.min;
+        syncPriceUi();
+    });
+
+    maxPriceInput?.addEventListener('input', function () {
+        maxPriceSlider.value = this.value || maxPriceSlider.max;
+        syncPriceUi();
+    });
+
+    syncPriceUi();
 
     stateSelect.addEventListener('change', async function () {
         districtSelect.innerHTML = '<option value="">All districts</option>';
