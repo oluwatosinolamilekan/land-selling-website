@@ -55,10 +55,13 @@
                     <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800">{{ ucfirst($land->status) }}</span>
                 </div>
                 <div class="space-y-3 p-5">
-                    <h3 class="line-clamp-1 text-lg font-semibold text-slate-900">{{ $land->title }}</h3>
+                    <h3 class="line-clamp-1 text-lg font-semibold text-slate-900">
+                        <a href="{{ route('listings.show', $land) }}" class="hover:text-brand">{{ $land->title }}</a>
+                    </h3>
                     <p class="text-sm text-slate-600">{{ $land->state->name }} - {{ $land->district->name }}</p>
                     <p class="text-xl font-bold text-brand">{{ number_format($land->price_total, 2) }}</p>
                     <p class="text-xs uppercase tracking-wide text-slate-500">{{ ucfirst($land->price_type) }} price</p>
+                    <a href="{{ route('listings.show', $land) }}" class="inline-block text-sm font-semibold text-brand hover:text-brandDark">View details &rarr;</a>
                 </div>
             </article>
         @empty

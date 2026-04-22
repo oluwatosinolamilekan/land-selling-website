@@ -31,6 +31,9 @@
             <a href="{{ route('home') }}" class="text-slate-700 transition hover:text-brand">Home</a>
             <a href="{{ route('about') }}" class="text-slate-700 transition hover:text-brand">About</a>
             <a href="{{ route('listings') }}" class="text-slate-700 transition hover:text-brand">Listings</a>
+            <a href="{{ route('shortlist') }}" class="text-slate-700 transition hover:text-brand">
+                Shortlist ({{ count(session('shortlisted_land_ids', [])) }})
+            </a>
             <a href="{{ route('contact') }}" class="text-slate-700 transition hover:text-brand">Contact</a>
             <a href="{{ route('admin.login') }}" class="rounded-full bg-brand px-4 py-2 text-white transition hover:bg-brandDark">Admin</a>
         </nav>

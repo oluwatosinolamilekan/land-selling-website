@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [FrontendController::class, 'home'])->name('home');
 Route::get('/about', [FrontendController::class, 'about'])->name('about');
 Route::get('/land-listings', [FrontendController::class, 'listings'])->name('listings');
+Route::get('/land-listings/{land}', [FrontendController::class, 'listingShow'])->name('listings.show');
+Route::get('/shortlist', [FrontendController::class, 'shortlist'])->name('shortlist');
+Route::post('/shortlist/{land}', [FrontendController::class, 'addToShortlist'])->name('shortlist.add');
+Route::delete('/shortlist/{land}', [FrontendController::class, 'removeFromShortlist'])->name('shortlist.remove');
 Route::get('/contact', [FrontendController::class, 'contact'])->name('contact');
 Route::post('/inquiry', [ContactController::class, 'store'])->name('inquiry.store');
 

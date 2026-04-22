@@ -81,6 +81,15 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">Sort By</label>
+                    <select name="sort" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none ring-brand transition focus:ring-2">
+                        @foreach($sortOptions as $sortKey => $sortLabel)
+                            <option value="{{ $sortKey }}" @selected($sort === $sortKey)>{{ $sortLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <button class="w-full rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brandDark">Apply Filters</button>
             </form>
         </aside>
@@ -91,10 +100,29 @@
                     Showing <span class="font-semibold text-slate-900">{{ $lands->firstItem() ?? 0 }}-{{ $lands->lastItem() ?? 0 }}</span>
                     of <span class="font-semibold text-slate-900">{{ $lands->total() }}</span> properties
                 </p>
+                <a href="{{ route('shortlist') }}" class="text-sm font-semibold text-brand hover:text-brandDark">
+                    View shortlist ({{ count($shortlistedIds) }})
+                </a>
+            </div>
+
+            <div class="mb-5 grid gap-3 sm:grid-cols-3">
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Available Now</p>
+                    <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($listingInsights['available_count']) }}</p>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Average Price</p>
+                    <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($listingInsights['avg_price'], 2) }}</p>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Lowest Price</p>
+                    <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($listingInsights['lowest_price'], 2) }}</p>
+                </div>
             </div>
 
             <div class="grid gap-6 md:grid-cols-2">
                 @forelse($lands as $land)
+                    @php($isShortlisted = in_array($land->id, $shortlistedIds, true))
                     <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                         <div class="relative">
                             @if($land->images->first())
@@ -105,7 +133,9 @@
                             <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800">{{ strtoupper($land->status) }}</span>
                         </div>
                         <div class="space-y-3 p-5">
-                            <h3 class="line-clamp-1 text-xl font-semibold text-slate-900">{{ $land->title }}</h3>
+                            <h3 class="line-clamp-1 text-xl font-semibold text-slate-900">
+                                <a href="{{ route('listings.show', $land) }}" class="hover:text-brand">{{ $land->title }}</a>
+                            </h3>
                             <p class="text-sm text-slate-600">{{ $land->state->name }} - {{ $land->district->name }}</p>
                             <p class="text-3xl font-bold text-brand">{{ number_format($land->price_total, 2) }}</p>
                             <div class="flex items-center gap-3 text-sm text-slate-600">
@@ -118,6 +148,21 @@
                             <p class="text-sm text-slate-600">{{ $land->area_address }}</p>
                             <p class="text-sm text-slate-600">Size: {{ $land->land_size }}</p>
                             <p class="text-sm text-slate-500">{{ \Illuminate\Support\Str::limit($land->description, 100) }}</p>
+                            <div class="flex items-center justify-between gap-3">
+                                <a href="{{ route('listings.show', $land) }}" class="text-sm font-semibold text-brand hover:text-brandDark">View details &rarr;</a>
+                                @if($isShortlisted)
+                                    <form method="POST" action="{{ route('shortlist.remove', $land) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="text-sm font-semibold text-rose-600 hover:text-rose-700">Remove</button>
+                                    </form>
+                                @else
+                                    <form method="POST" action="{{ route('shortlist.add', $land) }}">
+                                        @csrf
+                                        <button class="text-sm font-semibold text-brand hover:text-brandDark">Save listing</button>
+                                    </form>
+                                @endif
+                            </div>
                             <div class="pt-1">
                                 @if($land->map_link)
                                     <a href="{{ $land->map_link }}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-brand hover:text-brandDark">View on map</a>
