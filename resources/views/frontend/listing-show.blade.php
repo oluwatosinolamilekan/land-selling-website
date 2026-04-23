@@ -10,15 +10,27 @@
         <div class="space-y-4 lg:col-span-7">
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 @if($land->images->first())
-                    <img src="{{ asset('storage/'.$land->images->first()->image_path) }}" alt="{{ $land->title }}" class="h-[380px] w-full object-cover">
+                    <img
+                        id="mainListingImage"
+                        src="{{ asset('storage/'.$land->images->first()->image_path) }}"
+                        alt="{{ $land->title }}"
+                        class="h-[380px] w-full object-cover"
+                    >
                 @else
                     <div class="flex h-[380px] items-center justify-center bg-slate-100 text-slate-500">No image uploaded</div>
                 @endif
             </div>
             @if($land->images->count() > 1)
-                <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                    @foreach($land->images->skip(1) as $image)
-                        <img src="{{ asset('storage/'.$image->image_path) }}" alt="land-image" class="h-24 w-full rounded-xl border border-slate-200 object-cover">
+                <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                    @foreach($land->images->take(5) as $image)
+                        <button
+                            type="button"
+                            class="subImageButton overflow-hidden rounded-xl border border-slate-200 transition hover:border-brand"
+                            data-image-src="{{ asset('storage/'.$image->image_path) }}"
+                            data-image-alt="{{ $land->title }}"
+                        >
+                            <img src="{{ asset('storage/'.$image->image_path) }}" alt="land-image" class="h-20 w-full object-cover sm:h-24">
+                        </button>
                     @endforeach
                 </div>
             @endif
@@ -115,4 +127,19 @@
         </div>
     @endif
 </section>
+@endsection
+
+@section('scripts')
+<script>
+    const mainListingImage = document.getElementById('mainListingImage');
+    const subImageButtons = document.querySelectorAll('.subImageButton');
+
+    subImageButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!mainListingImage) return;
+            mainListingImage.src = button.dataset.imageSrc;
+            mainListingImage.alt = button.dataset.imageAlt || mainListingImage.alt;
+        });
+    });
+</script>
 @endsection
